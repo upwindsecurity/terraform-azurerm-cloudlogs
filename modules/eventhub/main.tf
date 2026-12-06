@@ -86,9 +86,9 @@ locals {
     )
   )
   entra_opt_in_log_categories = concat(
-    var.diagnostic_setting_enable_entra_service_principal_signin_logs ? ["ServicePrincipalSignInLogs"] : [],
-    var.diagnostic_setting_enable_entra_managed_identity_signin_logs ? ["ManagedIdentitySignInLogs"] : [],
-    var.diagnostic_setting_enable_entra_graph_activity_logs ? ["MicrosoftGraphActivityLogs"] : []
+    var.diagnostic_setting_enable_entra_service_principal_sign_in_logs ? ["ServicePrincipalSignInLogs"] : [],
+    var.diagnostic_setting_enable_entra_managed_identity_sign_in_logs ? ["ManagedIdentitySignInLogs"] : [],
+    var.diagnostic_setting_enable_entra_microsoft_graph_activity_logs ? ["MicrosoftGraphActivityLogs"] : []
   )
   diagnostic_setting_entra_log_categories = distinct(concat(
     var.diagnostic_setting_entra_log_categories,

@@ -66,11 +66,11 @@ run "defaults_keep_existing_categories" {
   }
 }
 
-run "service_principal_signin_logs" {
+run "service_principal_sign_in_logs" {
   command = plan
 
   variables {
-    diagnostic_setting_enable_entra_service_principal_signin_logs = true
+    diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
   }
 
   assert {
@@ -81,11 +81,11 @@ run "service_principal_signin_logs" {
   }
 }
 
-run "managed_identity_signin_logs" {
+run "managed_identity_sign_in_logs" {
   command = plan
 
   variables {
-    diagnostic_setting_enable_entra_managed_identity_signin_logs = true
+    diagnostic_setting_enable_entra_managed_identity_sign_in_logs = true
   }
 
   assert {
@@ -100,7 +100,7 @@ run "graph_activity_logs" {
   command = plan
 
   variables {
-    diagnostic_setting_enable_entra_graph_activity_logs = true
+    diagnostic_setting_enable_entra_microsoft_graph_activity_logs = true
   }
 
   assert {
@@ -115,9 +115,9 @@ run "all_opt_in_categories_ordered" {
   command = plan
 
   variables {
-    diagnostic_setting_enable_entra_service_principal_signin_logs = true
-    diagnostic_setting_enable_entra_managed_identity_signin_logs  = true
-    diagnostic_setting_enable_entra_graph_activity_logs           = true
+    diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
+    diagnostic_setting_enable_entra_managed_identity_sign_in_logs  = true
+    diagnostic_setting_enable_entra_microsoft_graph_activity_logs  = true
   }
 
   assert {
@@ -141,8 +141,8 @@ run "custom_base_list_is_kept" {
   command = plan
 
   variables {
-    diagnostic_setting_entra_log_categories             = ["SignInLogs"]
-    diagnostic_setting_enable_entra_graph_activity_logs = true
+    diagnostic_setting_entra_log_categories                       = ["SignInLogs"]
+    diagnostic_setting_enable_entra_microsoft_graph_activity_logs = true
   }
 
   assert {
@@ -180,11 +180,11 @@ run "existing_eventhub_warns_and_creates_nothing" {
   command = plan
 
   variables {
-    use_existing_eventhub                               = true
-    resource_group_name                                 = "existing-rg"
-    eventhub_name                                       = "existing-eh"
-    eventhub_namespace_name                             = "existing-ns"
-    diagnostic_setting_enable_entra_graph_activity_logs = true
+    use_existing_eventhub                                         = true
+    resource_group_name                                           = "existing-rg"
+    eventhub_name                                                 = "existing-eh"
+    eventhub_namespace_name                                       = "existing-ns"
+    diagnostic_setting_enable_entra_microsoft_graph_activity_logs = true
   }
 
   assert {
@@ -201,8 +201,8 @@ run "entra_disabled_warns_and_creates_nothing" {
   command = plan
 
   variables {
-    diagnostic_setting_enable_entra_logs                          = false
-    diagnostic_setting_enable_entra_service_principal_signin_logs = true
+    diagnostic_setting_enable_entra_logs                           = false
+    diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
   }
 
   assert {

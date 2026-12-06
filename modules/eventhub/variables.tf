@@ -255,7 +255,7 @@ variable "diagnostic_setting_entra_log_categories" {
   }
 }
 
-variable "diagnostic_setting_enable_entra_service_principal_signin_logs" {
+variable "diagnostic_setting_enable_entra_service_principal_sign_in_logs" {
   description = <<-EOT
     Whether to add the `ServicePrincipalSignInLogs` category to the Entra ID
     diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. Only
@@ -267,7 +267,7 @@ variable "diagnostic_setting_enable_entra_service_principal_signin_logs" {
   nullable    = false
 }
 
-variable "diagnostic_setting_enable_entra_managed_identity_signin_logs" {
+variable "diagnostic_setting_enable_entra_managed_identity_sign_in_logs" {
   description = <<-EOT
     Whether to add the `ManagedIdentitySignInLogs` category to the Entra ID
     diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. Only
@@ -279,7 +279,7 @@ variable "diagnostic_setting_enable_entra_managed_identity_signin_logs" {
   nullable    = false
 }
 
-variable "diagnostic_setting_enable_entra_graph_activity_logs" {
+variable "diagnostic_setting_enable_entra_microsoft_graph_activity_logs" {
   description = <<-EOT
     Whether to add the `MicrosoftGraphActivityLogs` category to the Entra ID
     diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. This
