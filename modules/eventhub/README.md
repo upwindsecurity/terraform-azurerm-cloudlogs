@@ -133,6 +133,8 @@ The module supports flexible streaming scope configuration with the following pr
   auto-inflate (`eventhub_max_throughput_units`) scales throughput units up but never down. Watch the namespace
   `Incoming Messages` and `Throttled Requests` metrics after you enable it.
 - New categories can take up to 90 minutes to start arriving after the apply.
+- Upwind shows the new categories in Investigation as soon as they arrive. Threat detections on them are turned on
+  per organization by Upwind: ask Upwind support after the apply.
 
 ## Examples
 
