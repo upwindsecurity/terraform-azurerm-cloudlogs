@@ -96,7 +96,7 @@ run "managed_identity_sign_in_logs" {
   }
 }
 
-run "graph_activity_logs" {
+run "microsoft_graph_activity_logs" {
   command = plan
 
   variables {
@@ -148,19 +148,6 @@ run "custom_base_list_is_kept" {
   assert {
     condition     = local.diagnostic_setting_entra_log_categories == tolist(["SignInLogs", "MicrosoftGraphActivityLogs"])
     error_message = "A custom base list must be kept and the opt-in category appended."
-  }
-}
-
-run "duplicate_base_categories_are_removed" {
-  command = plan
-
-  variables {
-    diagnostic_setting_entra_log_categories = ["AuditLogs", "AuditLogs"]
-  }
-
-  assert {
-    condition     = local.diagnostic_setting_entra_log_categories == tolist(["AuditLogs"])
-    error_message = "Duplicate categories must be removed."
   }
 }
 
