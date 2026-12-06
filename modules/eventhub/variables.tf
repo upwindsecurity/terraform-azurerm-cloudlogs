@@ -229,9 +229,11 @@ variable "diagnostic_setting_entra_name" {
 
 variable "diagnostic_setting_entra_log_categories" {
   description = <<-EOT
-    List of Entra ID log categories to enable in the diagnostic setting.
-    Currently, only `AuditLogs` and `SignInLogs` categories are
-    supported by Upwind. Do not modify unless instructed by Upwind support.
+    List of base Entra ID log categories to enable in the diagnostic setting.
+    Only `AuditLogs` and `SignInLogs` are accepted here. Use the
+    `diagnostic_setting_enable_entra_*` toggles to add the service principal
+    sign-in, managed identity sign-in and Microsoft Graph activity log
+    categories. Do not modify unless instructed by Upwind support.
   EOT
   type        = list(string)
   default = [
@@ -245,9 +247,49 @@ variable "diagnostic_setting_entra_log_categories" {
       contains(["AuditLogs", "SignInLogs"], category)
     ])
     error_message = <<-EOT
-      Only `AuditLogs` and `SignInLogs` categories are currently supported by Upwind.
+      Only `AuditLogs` and `SignInLogs` can be listed here. To add
+      `ServicePrincipalSignInLogs`, `ManagedIdentitySignInLogs` or
+      `MicrosoftGraphActivityLogs`, set the matching
+      `diagnostic_setting_enable_entra_*` variable to `true`.
     EOT
   }
+}
+
+variable "diagnostic_setting_enable_entra_service_principal_signin_logs" {
+  description = <<-EOT
+    Whether to add the `ServicePrincipalSignInLogs` category to the Entra ID
+    diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. Only
+    applies when `diagnostic_setting_enable_entra_logs` is `true` and
+    `use_existing_eventhub` is `false`.
+  EOT
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "diagnostic_setting_enable_entra_managed_identity_signin_logs" {
+  description = <<-EOT
+    Whether to add the `ManagedIdentitySignInLogs` category to the Entra ID
+    diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. Only
+    applies when `diagnostic_setting_enable_entra_logs` is `true` and
+    `use_existing_eventhub` is `false`.
+  EOT
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "diagnostic_setting_enable_entra_graph_activity_logs" {
+  description = <<-EOT
+    Whether to add the `MicrosoftGraphActivityLogs` category to the Entra ID
+    diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. This
+    category is high volume and can increase Event Hub throughput units and
+    cost. Only applies when `diagnostic_setting_enable_entra_logs` is `true`
+    and `use_existing_eventhub` is `false`.
+  EOT
+  type        = bool
+  default     = false
+  nullable    = false
 }
 
 # endregion diagnostic_settings

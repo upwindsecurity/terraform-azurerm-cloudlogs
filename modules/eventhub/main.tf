@@ -85,6 +85,15 @@ locals {
       var.resource_suffix,
     )
   )
+  entra_opt_in_log_categories = concat(
+    var.diagnostic_setting_enable_entra_service_principal_signin_logs ? ["ServicePrincipalSignInLogs"] : [],
+    var.diagnostic_setting_enable_entra_managed_identity_signin_logs ? ["ManagedIdentitySignInLogs"] : [],
+    var.diagnostic_setting_enable_entra_graph_activity_logs ? ["MicrosoftGraphActivityLogs"] : []
+  )
+  diagnostic_setting_entra_log_categories = distinct(concat(
+    var.diagnostic_setting_entra_log_categories,
+    local.entra_opt_in_log_categories
+  ))
   key_vault_name = (
     format("%s-%s",
       var.key_vault_name,
@@ -397,10 +406,25 @@ resource "azurerm_monitor_aad_diagnostic_setting" "integration" {
   eventhub_authorization_rule_id = azurerm_eventhub_namespace_authorization_rule.new[0].id
 
   dynamic "enabled_log" {
-    for_each = var.diagnostic_setting_entra_log_categories
+    for_each = local.diagnostic_setting_entra_log_categories
     content {
       category = enabled_log.value
     }
+  }
+}
+
+check "entra_opt_in_categories_applied" {
+  assert {
+    condition = (
+      length(local.entra_opt_in_log_categories) == 0 ||
+      (local.conditional_create_eventhub && var.diagnostic_setting_enable_entra_logs)
+    )
+    error_message = <<-EOT
+      Opt-in Entra ID log categories are set, but this module does not manage
+      the Entra ID diagnostic setting (`use_existing_eventhub` is `true` or
+      `diagnostic_setting_enable_entra_logs` is `false`). Enable these
+      categories in your own Entra ID diagnostic setting instead.
+    EOT
   }
 }
 

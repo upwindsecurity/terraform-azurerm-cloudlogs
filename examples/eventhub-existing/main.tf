@@ -65,6 +65,6 @@ module "upwind_azure_cloudlogs" {
   # Service principal configuration.
   onboarding_service_principal_client_id = local.onboarding_service_principal_client_id
 
-  # Enable Entra ID logs.
+  # Entra ID diagnostic setting is not managed when use_existing_eventhub = true.
   diagnostic_setting_enable_entra_logs = true
 }

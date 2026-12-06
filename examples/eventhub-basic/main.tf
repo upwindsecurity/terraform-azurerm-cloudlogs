@@ -58,4 +58,9 @@ module "upwind_azure_cloudlogs" {
 
   # Enable Entra ID logs.
   diagnostic_setting_enable_entra_logs = true
+
+  # Optional Entra ID log categories (require Entra ID P1/P2, off by default).
+  diagnostic_setting_enable_entra_service_principal_signin_logs = false
+  diagnostic_setting_enable_entra_managed_identity_signin_logs  = false
+  diagnostic_setting_enable_entra_graph_activity_logs           = false
 }
