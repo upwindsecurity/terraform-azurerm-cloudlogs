@@ -73,9 +73,6 @@ module "upwind_azure_cloudlogs" {
   eventhub_name           = "existing-eventhub"
   eventhub_namespace_name = "existing-eventhub-namespace"
 
-  # Stream configuration
-  stream_subscription_ids = ["12345678-1234-1234-1234-123456789012"]
-
   # Service principal configuration
   onboarding_service_principal_client_id = "12345678-1234-1234-1234-5678"
 }
@@ -104,11 +101,11 @@ Set the categories in `diagnostic_setting_entra_log_categories`.
 | `ManagedIdentitySignInLogs` | off |
 | `MicrosoftGraphActivityLogs` | off |
 
-- Exporting the sign-in and Graph activity categories requires a Microsoft Entra ID P1 or P2 licence.
+- Exporting `MicrosoftGraphActivityLogs` requires a Microsoft Entra ID P1 or P2 license.
 - Managing the Entra ID diagnostic setting requires the Security Administrator or Global Administrator role.
 - Applies only when `use_existing_eventhub = false` and `diagnostic_setting_enable_entra_logs = true`.
 - `MicrosoftGraphActivityLogs` is high volume and may increase Event Hub cost.
-- Do not export the same category to the same Event Hub from more than one diagnostic setting; events are duplicated.
+- Do not export the same category to the same Event Hub from more than one diagnostic setting.
 
 ## Examples
 
