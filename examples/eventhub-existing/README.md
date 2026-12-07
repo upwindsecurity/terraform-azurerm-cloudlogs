@@ -25,7 +25,6 @@ Before running this example, update the `locals` block in `main.tf` with your ac
 - `existing_resource_group_name` - Name of the resource group containing your Event Hub
 - `existing_eventhub_name` - Name of your existing Event Hub
 - `existing_eventhub_namespace_name` - Name of your existing Event Hub namespace
-- `subscription_ids` - List of subscriptions to stream logs from
 - `onboarding_service_principal_client_id` - Your onboarding service principal client ID
 
 ## Prerequisites
@@ -34,12 +33,14 @@ This example requires that you have:
 
 - An existing Event Hub namespace and Event Hub in Azure
 - Appropriate permissions to create additional resources (Key Vault, Service Principal, etc.)
-- Access to configure diagnostic settings on the subscriptions you want to monitor
+- Your own diagnostic settings already streaming the subscriptions' Activity logs and the tenant's Entra ID logs to
+  that Event Hub: with an existing Event Hub the module creates no diagnostic settings
 
 ## Features
 
 - **Minimal infrastructure changes**: Uses your existing Event Hub infrastructure
-- **Additional components only**: Creates only necessary components (Key Vault, Service Principal, diagnostic settings)
+- **Additional components only**: Creates only necessary components (Key Vault, service principal, consumer group,
+  role assignments)
 - **Cost-effective**: Leverages existing investments in Event Hub infrastructure
 - **Quick integration**: Faster deployment since Event Hub infrastructure already exists
 
