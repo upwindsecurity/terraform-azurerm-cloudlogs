@@ -81,25 +81,6 @@ module "upwind_azure_cloudlogs" {
 }
 ```
 
-### Additional Entra ID Log Categories (Opt-In)
-
-The service principal sign-in, managed identity sign-in and Microsoft Graph activity log categories are off by default.
-Turn on each one separately:
-
-```hcl
-module "upwind_azure_cloudlogs" {
-  source  = "upwindsecurity/cloudlogs/azurerm//modules/eventhub"
-  version = "~> 1.2"
-
-  # ... existing configuration ...
-
-  diagnostic_setting_enable_entra_logs                           = true
-  diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
-  diagnostic_setting_enable_entra_managed_identity_sign_in_logs  = true
-  diagnostic_setting_enable_entra_microsoft_graph_activity_logs  = false # high volume, enable separately
-}
-```
-
 ## Streaming Scope Options
 
 The module supports flexible streaming scope configuration with the following priority order:
@@ -113,29 +94,21 @@ The module supports flexible streaming scope configuration with the following pr
 
 ## Entra ID Log Categories
 
-| Category | Variable | Default | License | Notes |
-|----------|----------|---------|---------|-------|
-| `AuditLogs` | `diagnostic_setting_entra_log_categories` | on | Any | |
-| `SignInLogs` | `diagnostic_setting_entra_log_categories` | on | Entra ID P1/P2 (to export) | |
-| `ServicePrincipalSignInLogs` | `diagnostic_setting_enable_entra_service_principal_sign_in_logs` | off | Entra ID P1/P2 (to export) | |
-| `ManagedIdentitySignInLogs` | `diagnostic_setting_enable_entra_managed_identity_sign_in_logs` | off | Entra ID P1/P2 (to export) | |
-| `MicrosoftGraphActivityLogs` | `diagnostic_setting_enable_entra_microsoft_graph_activity_logs` | off | Entra ID P1/P2 | High volume |
+Set the categories in `diagnostic_setting_entra_log_categories`.
 
-- All categories go to one tenant-level diagnostic setting named `<diagnostic_setting_entra_name>-<resource_suffix>`.
-  Turning a category on or off updates this setting in place. No other resource changes.
-- The Entra ID diagnostic setting is only managed when `use_existing_eventhub = false` and
-  `diagnostic_setting_enable_entra_logs = true`. With an existing Event Hub, enable the categories in your own
-  Entra ID diagnostic setting.
-- Do not export the same category to the same Event Hub from two diagnostic settings: Upwind would receive every event
-  twice. A tenant can have at most 5 Entra ID diagnostic settings.
-- `MicrosoftGraphActivityLogs` contains every Microsoft Graph API request in the tenant and cannot be filtered at the
-  source. Microsoft estimates about 14 GiB/month for 1,000 users and about 1 TiB/month for 100,000 users. Event Hub
-  auto-inflate (`eventhub_max_throughput_units`) scales throughput units up but never down. Watch the namespace
-  `Incoming Messages` and `Throttled Requests` metrics after you enable it.
-- New categories usually start arriving within a few hours of the apply. Microsoft allows up to 3 days.
-- Upwind shows the sign-in categories in Investigation as soon as they arrive. Built-in threat detections for these
-  categories are not available yet. `MicrosoftGraphActivityLogs` is high volume, so Upwind turns it on per
-  organization: ask Upwind support after the apply.
+| Category | Default |
+|----------|---------|
+| `AuditLogs` | on |
+| `SignInLogs` | on |
+| `ServicePrincipalSignInLogs` | off |
+| `ManagedIdentitySignInLogs` | off |
+| `MicrosoftGraphActivityLogs` | off |
+
+- Exporting the sign-in and Graph activity categories requires a Microsoft Entra ID P1 or P2 licence.
+- Managing the Entra ID diagnostic setting requires the Security Administrator or Global Administrator role.
+- Applies only when `use_existing_eventhub = false` and `diagnostic_setting_enable_entra_logs = true`.
+- `MicrosoftGraphActivityLogs` is high volume and may increase Event Hub cost.
+- Do not export the same category to the same Event Hub from more than one diagnostic setting; events are duplicated.
 
 ## Examples
 
@@ -164,8 +137,6 @@ The executing principal needs the following permissions:
 
 - **Subscription level**: Contributor or custom role with Event Hub, Key Vault, and diagnostic settings permissions
 - **Azure AD level**: Application Administrator or custom role for service principal creation
-- **Entra ID diagnostic settings**: Security Administrator or Global Administrator, to create or change the
-  tenant-level Entra ID diagnostic setting
 - **Management Group level** (if using management groups): Reader access to management groups
 
 <!-- BEGIN_TF_DOCS -->
@@ -232,11 +203,8 @@ The executing principal needs the following permissions:
 | <a name="input_azure_application_client_secret"></a> [azure\_application\_client\_secret](#input\_azure\_application\_client\_secret) | Client secret for the existing Azure AD application. Required when azure\_application\_client\_id is provided and organizational credentials will be created. Should be managed externally (e.g., Azure Portal, CLI, or separate automation). | `string` | `null` | no |
 | <a name="input_azure_application_service_principal_object_id"></a> [azure\_application\_service\_principal\_object\_id](#input\_azure\_application\_service\_principal\_object\_id) | The service principal object ID of the existing Azure AD application. Optional, if provided the module will skip looking up the service principal object ID. Should be managed externally (e.g., Azure Portal, CLI, or separate automation). | `string` | `null` | no |
 | <a name="input_diagnostic_setting_activity_log_categories"></a> [diagnostic\_setting\_activity\_log\_categories](#input\_diagnostic\_setting\_activity\_log\_categories) | List of activity log categories to enable in the diagnostic setting.<br/>Currently, only `Administrative` and `Security` categories are<br/>supported by Upwind. Do not modify unless instructed by Upwind support. | `list(string)` | <pre>[<br/>  "Administrative",<br/>  "Security"<br/>]</pre> | no |
-| <a name="input_diagnostic_setting_enable_entra_microsoft_graph_activity_logs"></a> [diagnostic\_setting\_enable\_entra\_microsoft\_graph\_activity\_logs](#input\_diagnostic\_setting\_enable\_entra\_microsoft\_graph\_activity\_logs) | Whether to add the `MicrosoftGraphActivityLogs` category to the Entra ID<br/>diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. This<br/>category is high volume and can increase Event Hub throughput units and<br/>cost. Only applies when `diagnostic_setting_enable_entra_logs` is `true`<br/>and `use_existing_eventhub` is `false`. | `bool` | `false` | no |
 | <a name="input_diagnostic_setting_enable_entra_logs"></a> [diagnostic\_setting\_enable\_entra\_logs](#input\_diagnostic\_setting\_enable\_entra\_logs) | Whether to enable or disable Entra logs. | `bool` | `true` | no |
-| <a name="input_diagnostic_setting_enable_entra_managed_identity_sign_in_logs"></a> [diagnostic\_setting\_enable\_entra\_managed\_identity\_sign\_in\_logs](#input\_diagnostic\_setting\_enable\_entra\_managed\_identity\_sign\_in\_logs) | Whether to add the `ManagedIdentitySignInLogs` category to the Entra ID<br/>diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. Only<br/>applies when `diagnostic_setting_enable_entra_logs` is `true` and<br/>`use_existing_eventhub` is `false`. | `bool` | `false` | no |
-| <a name="input_diagnostic_setting_enable_entra_service_principal_sign_in_logs"></a> [diagnostic\_setting\_enable\_entra\_service\_principal\_sign\_in\_logs](#input\_diagnostic\_setting\_enable\_entra\_service\_principal\_sign\_in\_logs) | Whether to add the `ServicePrincipalSignInLogs` category to the Entra ID<br/>diagnostic setting. Requires a Microsoft Entra ID P1 or P2 license. Only<br/>applies when `diagnostic_setting_enable_entra_logs` is `true` and<br/>`use_existing_eventhub` is `false`. | `bool` | `false` | no |
-| <a name="input_diagnostic_setting_entra_log_categories"></a> [diagnostic\_setting\_entra\_log\_categories](#input\_diagnostic\_setting\_entra\_log\_categories) | List of base Entra ID log categories to enable in the diagnostic setting.<br/>Only `AuditLogs` and `SignInLogs` are accepted here. Use the<br/>`diagnostic_setting_enable_entra_*` toggles to add the service principal<br/>sign-in, managed identity sign-in and Microsoft Graph activity log<br/>categories. Do not modify unless instructed by Upwind support. | `list(string)` | <pre>[<br/>  "AuditLogs",<br/>  "SignInLogs"<br/>]</pre> | no |
+| <a name="input_diagnostic_setting_entra_log_categories"></a> [diagnostic\_setting\_entra\_log\_categories](#input\_diagnostic\_setting\_entra\_log\_categories) | List of Entra ID log categories to enable in the diagnostic setting. | `list(string)` | <pre>[<br/>  "AuditLogs",<br/>  "SignInLogs"<br/>]</pre> | no |
 | <a name="input_diagnostic_setting_entra_name"></a> [diagnostic\_setting\_entra\_name](#input\_diagnostic\_setting\_entra\_name) | The name of the Entra diagnostic setting to be created. | `string` | `"upwindsecurity-entra"` | no |
 | <a name="input_diagnostic_setting_name"></a> [diagnostic\_setting\_name](#input\_diagnostic\_setting\_name) | The name of the diagnostic setting to be created. | `string` | `"upwindsecurity"` | no |
 | <a name="input_enable_auto_discovery"></a> [enable\_auto\_discovery](#input\_enable\_auto\_discovery) | Whether to enable auto-discovery of diagnostic settings. | `bool` | `false` | no |

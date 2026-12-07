@@ -66,138 +66,35 @@ run "defaults_keep_existing_categories" {
   }
 }
 
-run "service_principal_sign_in_logs" {
+run "accepts_workload_sign_in_and_graph_activity_categories" {
   command = plan
 
   variables {
-    diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
-  }
-
-  assert {
-    condition = toset([
-      for log in azurerm_monitor_aad_diagnostic_setting.integration[0].enabled_log : log.category
-    ]) == toset(["AuditLogs", "SignInLogs", "ServicePrincipalSignInLogs"])
-    error_message = "ServicePrincipalSignInLogs should be added."
-  }
-}
-
-run "managed_identity_sign_in_logs" {
-  command = plan
-
-  variables {
-    diagnostic_setting_enable_entra_managed_identity_sign_in_logs = true
-  }
-
-  assert {
-    condition = toset([
-      for log in azurerm_monitor_aad_diagnostic_setting.integration[0].enabled_log : log.category
-    ]) == toset(["AuditLogs", "SignInLogs", "ManagedIdentitySignInLogs"])
-    error_message = "ManagedIdentitySignInLogs should be added."
-  }
-}
-
-run "microsoft_graph_activity_logs" {
-  command = plan
-
-  variables {
-    diagnostic_setting_enable_entra_microsoft_graph_activity_logs = true
-  }
-
-  assert {
-    condition = toset([
-      for log in azurerm_monitor_aad_diagnostic_setting.integration[0].enabled_log : log.category
-    ]) == toset(["AuditLogs", "SignInLogs", "MicrosoftGraphActivityLogs"])
-    error_message = "MicrosoftGraphActivityLogs should be added."
-  }
-}
-
-run "all_opt_in_categories_ordered" {
-  command = plan
-
-  variables {
-    diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
-    diagnostic_setting_enable_entra_managed_identity_sign_in_logs  = true
-    diagnostic_setting_enable_entra_microsoft_graph_activity_logs  = true
-  }
-
-  assert {
-    condition = local.diagnostic_setting_entra_log_categories == tolist([
+    diagnostic_setting_entra_log_categories = [
       "AuditLogs",
       "SignInLogs",
       "ServicePrincipalSignInLogs",
       "ManagedIdentitySignInLogs",
       "MicrosoftGraphActivityLogs",
-    ])
-    error_message = "Categories must be the base list followed by SP, MI and Graph in that order."
+    ]
   }
 
   assert {
-    condition     = length(azurerm_monitor_aad_diagnostic_setting.integration[0].enabled_log) == 5
-    error_message = "Exactly five categories should be enabled."
+    condition = toset([
+      for log in azurerm_monitor_aad_diagnostic_setting.integration[0].enabled_log : log.category
+    ]) == toset(["AuditLogs", "SignInLogs", "ServicePrincipalSignInLogs", "ManagedIdentitySignInLogs", "MicrosoftGraphActivityLogs"])
+    error_message = "AuditLogs, SignInLogs, ServicePrincipalSignInLogs, ManagedIdentitySignInLogs and MicrosoftGraphActivityLogs should all be enabled."
   }
 }
 
-run "custom_base_list_is_kept" {
+run "rejects_unknown_category" {
   command = plan
 
   variables {
-    diagnostic_setting_entra_log_categories                       = ["SignInLogs"]
-    diagnostic_setting_enable_entra_microsoft_graph_activity_logs = true
-  }
-
-  assert {
-    condition     = local.diagnostic_setting_entra_log_categories == tolist(["SignInLogs", "MicrosoftGraphActivityLogs"])
-    error_message = "A custom base list must be kept and the opt-in category appended."
-  }
-}
-
-run "opt_in_category_rejected_in_base_list" {
-  command = plan
-
-  variables {
-    diagnostic_setting_entra_log_categories = ["AuditLogs", "MicrosoftGraphActivityLogs"]
+    diagnostic_setting_entra_log_categories = ["AuditLogs", "NonInteractiveUserSignInLogs"]
   }
 
   expect_failures = [
     var.diagnostic_setting_entra_log_categories,
-  ]
-}
-
-run "existing_eventhub_warns_and_creates_nothing" {
-  command = plan
-
-  variables {
-    use_existing_eventhub                                         = true
-    resource_group_name                                           = "existing-rg"
-    eventhub_name                                                 = "existing-eh"
-    eventhub_namespace_name                                       = "existing-ns"
-    diagnostic_setting_enable_entra_microsoft_graph_activity_logs = true
-  }
-
-  assert {
-    condition     = length(azurerm_monitor_aad_diagnostic_setting.integration) == 0
-    error_message = "No Entra ID diagnostic setting is managed with an existing Event Hub."
-  }
-
-  expect_failures = [
-    check.entra_opt_in_categories_applied,
-  ]
-}
-
-run "entra_disabled_warns_and_creates_nothing" {
-  command = plan
-
-  variables {
-    diagnostic_setting_enable_entra_logs                           = false
-    diagnostic_setting_enable_entra_service_principal_sign_in_logs = true
-  }
-
-  assert {
-    condition     = length(azurerm_monitor_aad_diagnostic_setting.integration) == 0
-    error_message = "No Entra ID diagnostic setting when Entra logs are disabled."
-  }
-
-  expect_failures = [
-    check.entra_opt_in_categories_applied,
   ]
 }
