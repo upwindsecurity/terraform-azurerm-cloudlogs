@@ -133,9 +133,9 @@ The module supports flexible streaming scope configuration with the following pr
   auto-inflate (`eventhub_max_throughput_units`) scales throughput units up but never down. Watch the namespace
   `Incoming Messages` and `Throttled Requests` metrics after you enable it.
 - New categories usually start arriving within a few hours of the apply. Microsoft allows up to 3 days.
-- Upwind shows the sign-in categories in Investigation, and runs threat detections on them, as soon as they arrive.
-  `MicrosoftGraphActivityLogs` is high volume, so Upwind turns it on per organization, for Investigation and threat
-  detections together: ask Upwind support after the apply.
+- Upwind shows the sign-in categories in Investigation as soon as they arrive. Built-in threat detections for these
+  categories are not available yet. `MicrosoftGraphActivityLogs` is high volume, so Upwind turns it on per
+  organization: ask Upwind support after the apply.
 
 ## Examples
 
