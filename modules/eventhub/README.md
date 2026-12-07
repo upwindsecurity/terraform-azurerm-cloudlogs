@@ -132,7 +132,7 @@ The module supports flexible streaming scope configuration with the following pr
   source. Microsoft estimates about 14 GiB/month for 1,000 users and about 1 TiB/month for 100,000 users. Event Hub
   auto-inflate (`eventhub_max_throughput_units`) scales throughput units up but never down. Watch the namespace
   `Incoming Messages` and `Throttled Requests` metrics after you enable it.
-- New categories can take up to 90 minutes to start arriving after the apply.
+- New categories usually start arriving within a few hours of the apply. Microsoft allows up to 3 days.
 - Upwind shows the sign-in categories in Investigation, and runs threat detections on them, as soon as they arrive.
   `MicrosoftGraphActivityLogs` is high volume, so Upwind turns it on per organization, for Investigation and threat
   detections together: ask Upwind support after the apply.
