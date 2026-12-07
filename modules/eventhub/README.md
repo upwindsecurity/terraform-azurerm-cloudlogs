@@ -134,8 +134,7 @@ The module supports flexible streaming scope configuration with the following pr
   `Incoming Messages` and `Throttled Requests` metrics after you enable it.
 - New categories can take up to 90 minutes to start arriving after the apply.
 - Upwind shows the new categories in Investigation, and runs threat detections on the sign-in categories, as soon as
-  they arrive. Threat detections on `MicrosoftGraphActivityLogs` are turned on per organization by Upwind: ask Upwind
-  support after the apply.
+  they arrive. `MicrosoftGraphActivityLogs` is shown in Investigation only, with no threat detections yet.
 
 ## Examples
 
