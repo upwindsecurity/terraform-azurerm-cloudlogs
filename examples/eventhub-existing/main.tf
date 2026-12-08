@@ -16,12 +16,6 @@ locals {
   existing_eventhub_name           = "existing-eventhub"
   existing_eventhub_namespace_name = "existing-eventhub-namespace"
 
-  # Subscriptions to stream logs from.
-  stream_subscription_ids = [
-    "12345678-1234-1234-1234-123456789012", # Production
-    "12345678-1234-1234-1234-123456789013", # Staging
-  ]
-
   # Onboarding service principal (needs Key Vault Secrets Officer access).
   onboarding_service_principal_client_id = "12345678-1234-1234-1234-5678"
 }
@@ -59,12 +53,6 @@ module "upwind_azure_cloudlogs" {
   eventhub_name           = local.existing_eventhub_name
   eventhub_namespace_name = local.existing_eventhub_namespace_name
 
-  # Stream from specific subscriptions.
-  stream_subscription_ids = local.stream_subscription_ids
-
   # Service principal configuration.
   onboarding_service_principal_client_id = local.onboarding_service_principal_client_id
-
-  # Enable Entra ID logs.
-  diagnostic_setting_enable_entra_logs = true
 }

@@ -73,9 +73,6 @@ module "upwind_azure_cloudlogs" {
   eventhub_name           = "existing-eventhub"
   eventhub_namespace_name = "existing-eventhub-namespace"
 
-  # Stream configuration
-  stream_subscription_ids = ["12345678-1234-1234-1234-123456789012"]
-
   # Service principal configuration
   onboarding_service_principal_client_id = "12345678-1234-1234-1234-5678"
 }
@@ -91,6 +88,24 @@ The module supports flexible streaming scope configuration with the following pr
    specified ones
 4. **All Subscriptions**: `stream_all_subscriptions = true` - Stream from all subscriptions in tenant
 5. **Default**: Stream from infrastructure subscription only
+
+## Entra ID Log Categories
+
+Set the categories in `diagnostic_setting_entra_log_categories`.
+
+| Category | Default |
+|----------|---------|
+| `AuditLogs` | on |
+| `SignInLogs` | on |
+| `ServicePrincipalSignInLogs` | off |
+| `ManagedIdentitySignInLogs` | off |
+| `MicrosoftGraphActivityLogs` | off |
+
+- Exporting `MicrosoftGraphActivityLogs` requires a Microsoft Entra ID P1 or P2 license.
+- Managing the Entra ID diagnostic setting requires the Security Administrator or Global Administrator role.
+- Applies only when `use_existing_eventhub = false` and `diagnostic_setting_enable_entra_logs = true`.
+- `MicrosoftGraphActivityLogs` is high volume and may increase Event Hub cost.
+- Do not export the same category to the same Event Hub from more than one diagnostic setting.
 
 ## Examples
 
@@ -186,7 +201,7 @@ The executing principal needs the following permissions:
 | <a name="input_azure_application_service_principal_object_id"></a> [azure\_application\_service\_principal\_object\_id](#input\_azure\_application\_service\_principal\_object\_id) | The service principal object ID of the existing Azure AD application. Optional, if provided the module will skip looking up the service principal object ID. Should be managed externally (e.g., Azure Portal, CLI, or separate automation). | `string` | `null` | no |
 | <a name="input_diagnostic_setting_activity_log_categories"></a> [diagnostic\_setting\_activity\_log\_categories](#input\_diagnostic\_setting\_activity\_log\_categories) | List of activity log categories to enable in the diagnostic setting.<br/>Currently, only `Administrative` and `Security` categories are<br/>supported by Upwind. Do not modify unless instructed by Upwind support. | `list(string)` | <pre>[<br/>  "Administrative",<br/>  "Security"<br/>]</pre> | no |
 | <a name="input_diagnostic_setting_enable_entra_logs"></a> [diagnostic\_setting\_enable\_entra\_logs](#input\_diagnostic\_setting\_enable\_entra\_logs) | Whether to enable or disable Entra logs. | `bool` | `true` | no |
-| <a name="input_diagnostic_setting_entra_log_categories"></a> [diagnostic\_setting\_entra\_log\_categories](#input\_diagnostic\_setting\_entra\_log\_categories) | List of Entra ID log categories to enable in the diagnostic setting.<br/>Currently, only `AuditLogs` and `SignInLogs` categories are<br/>supported by Upwind. Do not modify unless instructed by Upwind support. | `list(string)` | <pre>[<br/>  "AuditLogs",<br/>  "SignInLogs"<br/>]</pre> | no |
+| <a name="input_diagnostic_setting_entra_log_categories"></a> [diagnostic\_setting\_entra\_log\_categories](#input\_diagnostic\_setting\_entra\_log\_categories) | List of Entra ID log categories to enable in the diagnostic setting. | `list(string)` | <pre>[<br/>  "AuditLogs",<br/>  "SignInLogs"<br/>]</pre> | no |
 | <a name="input_diagnostic_setting_entra_name"></a> [diagnostic\_setting\_entra\_name](#input\_diagnostic\_setting\_entra\_name) | The name of the Entra diagnostic setting to be created. | `string` | `"upwindsecurity-entra"` | no |
 | <a name="input_diagnostic_setting_name"></a> [diagnostic\_setting\_name](#input\_diagnostic\_setting\_name) | The name of the diagnostic setting to be created. | `string` | `"upwindsecurity"` | no |
 | <a name="input_enable_auto_discovery"></a> [enable\_auto\_discovery](#input\_enable\_auto\_discovery) | Whether to enable auto-discovery of diagnostic settings. | `bool` | `false` | no |

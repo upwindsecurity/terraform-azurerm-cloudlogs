@@ -228,11 +228,7 @@ variable "diagnostic_setting_entra_name" {
 }
 
 variable "diagnostic_setting_entra_log_categories" {
-  description = <<-EOT
-    List of Entra ID log categories to enable in the diagnostic setting.
-    Currently, only `AuditLogs` and `SignInLogs` categories are
-    supported by Upwind. Do not modify unless instructed by Upwind support.
-  EOT
+  description = "List of Entra ID log categories to enable in the diagnostic setting."
   type        = list(string)
   default = [
     "AuditLogs",
@@ -242,11 +238,15 @@ variable "diagnostic_setting_entra_log_categories" {
   validation {
     condition = alltrue([
       for category in var.diagnostic_setting_entra_log_categories :
-      contains(["AuditLogs", "SignInLogs"], category)
+      contains([
+        "AuditLogs",
+        "SignInLogs",
+        "ServicePrincipalSignInLogs",
+        "ManagedIdentitySignInLogs",
+        "MicrosoftGraphActivityLogs",
+      ], category)
     ])
-    error_message = <<-EOT
-      Only `AuditLogs` and `SignInLogs` categories are currently supported by Upwind.
-    EOT
+    error_message = "Supported categories: AuditLogs, SignInLogs, ServicePrincipalSignInLogs, ManagedIdentitySignInLogs, MicrosoftGraphActivityLogs."
   }
 }
 
