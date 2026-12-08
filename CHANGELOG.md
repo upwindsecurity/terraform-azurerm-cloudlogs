@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.2.0](https://github.com/upwindsecurity/terraform-azurerm-cloudlogs/compare/v1.1.6...v1.2.0) (2026-12-08)
+
+### Features
+
+* **modules:** support Entra ID service principal, managed identity and Graph activity log categories ([#26](https://github.com/upwindsecurity/terraform-azurerm-cloudlogs/issues/26)) ([aafa503](https://github.com/upwindsecurity/terraform-azurerm-cloudlogs/commit/aafa503c3d01368d2d22e46b6fdd1d2f4890578d))
+
 ## [1.1.5](https://github.com/upwindsecurity/terraform-azurerm-cloudlogs/compare/v1.1.4...v1.1.5) (2026-07-27)
 
 ### Bug Fixes
